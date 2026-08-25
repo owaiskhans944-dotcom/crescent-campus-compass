@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Campus Compass" />
+  <meta name="description" content="Crescent Campus Compass - Live wayfinding and navigation with AR support" />
+  
+  <title>Crescent Campus Compass & Navigator</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%232563eb' width='192' height='192'/><text x='50%' y='50%' font-size='100' text-anchor='middle' dominant-baseline='central' font-family='system-ui'>🧭</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%232563eb' width='192' height='192'/><text x='50%' y='50%' font-size='100' text-anchor='middle' dominant-baseline='central' font-family='system-ui'>🧭</text></svg>" />
+  
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="logo">🧭</span>
+      <div>
+        <div class="brand-title">Crescent Campus Compass</div>
+        <div class="brand-sub">Live Wayfinding & Navigator</div>
+      </div>
+    </div>
+    <div class="header-btns">
+      <button class="btn-outline" id="feedBlockBtn" title="Add or update campus blocks">➕ Add Block</button>
+      <button class="btn-primary" id="arBtn" title="Launch AR camera view">📷 AR View</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card search-box">
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Search block, department, or room..." />
+        <button class="btn-primary" id="searchBtn">Search</button>
+      </div>
+      <div class="quick-chips" id="quickChips"></div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0;">🏫 Campus Blocks</h3>
+      <p style="font-size:12px; color:#64748b; margin-top:-6px;">Click any block to preview details and start navigation:</p>
+      <div class="map-canvas" id="blocksContainer"></div>
+    </section>
+
+    <aside class="card details-panel" id="infoPanel">
+      <h3 id="panelTitle">Select a Destination</h3>
+      <p style="color:#64748b; font-size:13px;" id="panelEmpty">Choose a block on the left to see details and routing options.</p>
+
+      <div id="panelContent" class="hidden">
+        <div class="meta-row"><b>Block Code:</b> <span id="panelCode">-</span></div>
+        <div class="meta-row"><b>Path Line:</b> <span id="panelColor">-</span></div>
+        <div class="meta-row"><b>Walking Time:</b> <span id="panelEta">-</span></div>
+
+        <a id="gmapsDirectLink" href="#" target="_blank" class="btn-success btn-link">
+          📍 Open in Google Maps
+        </a>
+
+        <h4 style="margin:14px 0 4px 0; font-size:13px;">Rooms & Facilities:</h4>
+        <div class="rooms-list" id="panelRooms"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Add Block Modal -->
+  <div class="modal hidden" id="feedModal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeFeedModal">&times;</button>
+      <h3>Add / Update Campus Block</h3>
+      <p style="font-size:12px; color:#64748b; margin-top:-6px;">Add new buildings or update room directories.</p>
+      
+      <form id="blockForm">
+        <div class="form-group">
+          <label>Block Full Name</label>
+          <input type="text" id="formName" required placeholder="e.g. Life Sciences Block" />
+        </div>
+        <div class="form-group">
+          <label>Short Code</label>
+          <input type="text" id="formCode" required placeholder="e.g. SLS-B1" />
+        </div>
+        <div class="form-group">
+          <label>Ground Line Path Marker</label>
+          <select id="formColor">
+            <option value="Blue Path|#2563eb">Blue Path (Engineering / Tech)</option>
+            <option value="Green Path|#16a34a">Green Path (Computer Science)</option>
+            <option value="Yellow Path|#d97706">Yellow Path (Admin / Central)</option>
+            <option value="Orange Path|#ea580c">Orange Path (Sciences & Research)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Google Maps Target Location</label>
+          <input type="text" id="formQuery" required placeholder="e.g. Building name and address" />
+        </div>
+        <div class="form-group">
+          <label>Rooms / Labs (comma separated)</label>
+          <textarea id="formRooms" rows="3" placeholder="Room 101, Biotech Lab, Seminar Hall A..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">💾 Save Block</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- AR Modal -->
+  <div class="modal hidden" id="arModal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeArModal">&times;</button>
+      <h3>📷 Campus AR Viewfinder</h3>
+      <div class="camera-box">
+        <video id="cameraFeed" autoplay playsinline muted></video>
+        <div class="ar-hud">
+          <div class="arrow">⬆</div>
+          <div class="banner" id="arBanner">Point camera forward</div>
+        </div>
+      </div>
+      <p style="font-size:11px; color:#64748b; margin-top:8px;">Point the camera along the designated ground marker path.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
